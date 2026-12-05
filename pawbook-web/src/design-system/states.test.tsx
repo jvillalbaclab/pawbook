@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, LoadingState, viewStateOf } from "./states";
 /** Renderiza con el catálogo en español, como lo hace el layout raíz. */
 function render(node: ReactNode): string {
   return renderToStaticMarkup(
-    <NextIntlClientProvider locale="es" messages={messagesFor("es")}>
+    <NextIntlClientProvider locale="es" messages={messagesFor("es")} timeZone="UTC">
       {node}
     </NextIntlClientProvider>,
   );
