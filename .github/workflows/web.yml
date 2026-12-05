@@ -1,0 +1,44 @@
+# CI de pawbook-web (T-M0.12): formato, lint, tipos, tests y build de producción.
+# También corre si cambia el contrato de la API, porque la web lo importa desde
+# ../pawbook-api/contracts (alias de tsconfig, next.config y bunfig).
+name: Web
+
+on:
+  pull_request:
+    paths: ["pawbook-web/**", "pawbook-api/contracts/**", ".github/workflows/web.yml"]
+  push:
+    branches: [main]
+    paths: ["pawbook-web/**", "pawbook-api/contracts/**", ".github/workflows/web.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: pawbook-web
+
+jobs:
+  quality:
+    name: Calidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: pawbook-web/package.json
+      - run: bun install --frozen-lockfile
+      - name: Formato y lint
+        run: bunx biome ci .
+      - name: Tipos
+        run: bun run typecheck
+      - name: Tests
+        run: bun run test
+      - name: Build de producción
+        run: bun run build
