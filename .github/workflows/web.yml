@@ -1,11 +1,12 @@
 # CI de pawbook-web (T-M0.12): formato, lint, tipos, tests y build de producción.
-# También corre si cambia el contrato de la API, porque la web lo importa desde
+# En main solo corre si cambia la web o el contrato de la API, que la web importa desde
 # ../pawbook-api/contracts (alias de tsconfig, next.config y bunfig).
 name: Web
 
 on:
+  # Sin filtro de rutas en PR: son checks obligatorios de main (T-M0.05) y un check
+  # que no llega a correr deja el PR bloqueado esperándolo.
   pull_request:
-    paths: ["pawbook-web/**", "pawbook-api/contracts/**", ".github/workflows/web.yml"]
   push:
     branches: [main]
     paths: ["pawbook-web/**", "pawbook-api/contracts/**", ".github/workflows/web.yml"]
@@ -23,7 +24,7 @@ defaults:
 
 jobs:
   quality:
-    name: Calidad
+    name: web-calidad
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

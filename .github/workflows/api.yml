@@ -1,10 +1,11 @@
 # CI de pawbook-api (T-M0.08, NFR-MAINT-003): formato, lint, tipos, fronteras, contrato,
-# tests unitarios y de integración, build e imagen OCI. Solo corre si cambia la API o este workflow.
+# tests unitarios y de integración, build e imagen OCI. En main solo corre si cambia la API.
 name: API
 
 on:
+  # Sin filtro de rutas en PR: son checks obligatorios de main (T-M0.05) y un check
+  # que no llega a correr deja el PR bloqueado esperándolo.
   pull_request:
-    paths: ["pawbook-api/**", ".github/workflows/api.yml"]
   push:
     branches: [main]
     paths: ["pawbook-api/**", ".github/workflows/api.yml"]
@@ -22,7 +23,7 @@ defaults:
 
 jobs:
   quality:
-    name: Calidad
+    name: api-calidad
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -52,7 +53,7 @@ jobs:
         run: bun run build
 
   integration:
-    name: Integración
+    name: api-integracion
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: quality
@@ -77,7 +78,7 @@ jobs:
         run: bun run db:down
 
   image:
-    name: Imagen OCI
+    name: api-imagen
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: quality
